@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIN Checker — Understand any Indian company CIN</title>
+<meta name="description" content="Paste a 21-character Indian Corporate Identification Number (CIN) to check if it is valid and understand what every part means.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14213d;--muted:#5b6b82;--brand:#0b5fff;--brand2:#00a37a;--bad:#c0392b;--badbg:#fdecea;--good:#0a7a55;--goodbg:#e6f6ef;--line:#e3e8f0;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(135deg,#0b2a5b,#0b5fff);color:#fff;padding:44px 20px 36px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(28px,5vw,42px);letter-spacing:-.5px}
+header p{margin:0 auto;max-width:620px;opacity:.92}
+main{max-width:820px;margin:-22px auto 48px;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 10px 30px rgba(20,33,61,.08)}
+label{font-weight:600;display:block;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 280px;padding:14px 16px;font-size:17px;letter-spacing:1.5px;text-transform:uppercase;border:2px solid var(--line);border-radius:12px;outline:none;font-family:ui-monospace,Menlo,Consolas,monospace}
+input:focus{border-color:var(--brand)}
+button{background:var(--brand);color:#fff;border:0;padding:14px 26px;font-size:16px;font-weight:600;border-radius:12px;cursor:pointer}
+button:hover{background:#094fd6}
+.hint{color:var(--muted);font-size:14px;margin-top:10px}
+.examples{margin-top:16px;font-size:14px;color:var(--muted)}
+.examples button{background:#eef3ff;color:var(--brand);padding:6px 12px;font-size:13px;border-radius:999px;margin:4px 4px 0 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:500}
+.examples button:hover{background:#dbe7ff}
+#result{margin-top:22px;display:none}
+.verdict{border-radius:12px;padding:16px 18px;font-weight:700;font-size:18px}
+.verdict.good{background:var(--goodbg);color:var(--good)}
+.verdict.bad{background:var(--badbg);color:var(--bad)}
+.verdict small{display:block;font-weight:400;font-size:14px;margin-top:4px}
+.segments{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 6px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.seg{border-radius:10px;padding:8px 10px;text-align:center;background:#eef3ff;border:1px solid #d5e2ff}
+.seg b{display:block;font-size:17px;letter-spacing:1px}
+.seg span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.seg.wrong{background:var(--badbg);border-color:#f3c2bc}
+.seg.wrong b{color:var(--bad)}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+td,th{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{width:34%;color:var(--muted);font-weight:600;font-size:14px}
+td .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.problems{background:var(--badbg);border-radius:12px;padding:6px 18px;margin-top:16px}
+.problems li{margin:10px 0}
+.fixes{background:#fff8e6;border-radius:12px;padding:6px 18px;margin-top:12px}
+.fixes li{margin:10px 0}
+section.info{margin-top:28px}
+section.info h2{font-size:20px;margin:0 0 10px}
+section.info p,section.info li{color:#33415c}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 36px}
+@media(max-width:560px){.card{padding:18px}button{width:100%}th{width:42%}}
+</style>
+</head>
+<body>
+<header>
+<h1>CIN Checker</h1>
+<p>Paste a 21-character Indian Corporate Identification Number (CIN). We will tell you if it is valid and explain what every part means — in plain English.</p>
+</header>
+<main>
+<div class="card">
+<label for="cin">Company Identification Number (CIN)</label>
+<div class="row">
+<input id="cin" placeholder="U62013MH2023PTC411571" autocomplete="off" spellcheck="false" aria-describedby="hint">
+<button id="checkBtn" type="button">Check CIN</button>
+</div>
+<p class="hint" id="hint">Spaces and lowercase letters are fine — we clean them up for you. No sign-up, no payment, nothing is sent anywhere: the check runs in your browser.</p>
+<div class="examples">Try an example:
+<button type="button" data-ex="U62013MH2023PTC411571">U62013MH2023PTC411571</button>
+<button type="button" data-ex="L17110MH1973PLC019786">L17110MH1973PLC019786</button>
+<button type="button" data-ex="U74999DL2015OPC654321">U74999DL2015OPC654321</button>
+<button type="button" data-ex="X72900KA2020PTC123456">X72900KA2020PTC123456</button>
+<button type="button" data-ex="U72900XX2020PTC123456">U72900XX2020PTC123456</button>
+<button type="button" data-ex="U72900KA1820PTC123456">U72900KA1820PTC123456</button>
+</div>
+<div id="result" aria-live="polite"></div>
+</div>
+
+<section class="info card">
+<h2>How a CIN is built</h2>
+<p>Every CIN has 21 characters in six parts:</p>
+<ul>
+<li><b>Position 1</b> — Listing status: <b>L</b> = listed on a stock exchange, <b>U</b> = unlisted.</li>
+<li><b>Positions 2–6</b> — Industry code: five digits for the company's industry (NIC code).</li>
+<li><b>Positions 7–8</b> — State code: two letters for the state of registration, e.g. MH = Maharashtra.</li>
+<li><b>Positions 9–12</b> — Year of incorporation: four digits.</li>
+<li><b>Positions 13–15</b> — Company type: three letters, e.g. PTC = Private Limited Company.</li>
+<li><b>Positions 16–21</b> — Registration number: six digits given by the Registrar of Companies.</li>
+</ul>
+<p>A valid-looking CIN only proves the <i>format</i> is right. It does not prove the company exists — for that, check the official MCA records.</p>
+</section>
+</main>
+<footer>Built by Prateek Karn for the FileSure AI Builder internship project. Runs fully in your browser.</footer>
+
+<script>
+const STATES={AN:"Andaman and Nicobar Islands",AP:"Andhra Pradesh",AR:"Arunachal Pradesh",AS:"Assam",BR:"Bihar",CH:"Chandigarh",CT:"Chhattisgarh",CG:"Chhattisgarh",DD:"Daman and Diu",DL:"Delhi",DN:"Dadra and Nagar Haveli",GA:"Goa",GJ:"Gujarat",HP:"Himachal Pradesh",HR:"Haryana",JH:"Jharkhand",JK:"Jammu and Kashmir",KA:"Karnataka",KL:"Kerala",LA:"Ladakh",LD:"Lakshadweep",MH:"Maharashtra",ML:"Meghalaya",MN:"Manipur",MP:"Madhya Pradesh",MZ:"Mizoram",NL:"Nagaland",OR:"Odisha",OD:"Odisha",PB:"Punjab",PY:"Puducherry",RJ:"Rajasthan",SK:"Sikkim",TN:"Tamil Nadu",TR:"Tripura",TS:"Telangana",TG:"Telangana",UK:"Uttarakhand",UA:"Uttarakhand",UP:"Uttar Pradesh",WB:"West Bengal"};
+const TYPES={PTC:"Private Limited Company",PLC:"Public Limited Company",OPC:"One Person Company",NPL:"Not-for-Profit Company (Section 8)",FTC:"Foreign Company",ULC:"Unlimited Company",ULL:"Unlimited Company",ULT:"Unlimited Company",GAP:"Guarantee and Association Company (Private)",GAT:"Guarantee and Association Company (Public)",SGC:"State Government Company",GOI:"Government of India Company"};
+// NIC industry divisions (first two digits) — broad sector names
+const NIC={"01":"Agriculture and allied activities","02":"Forestry and logging","03":"Fishing and aquaculture","05":"Mining of coal and lignite","06":"Extraction of crude petroleum and natural gas","07":"Mining of metal ores","08":"Other mining and quarrying","09":"Mining support services","10":"Manufacture of food products","11":"Manufacture of beverages","12":"Manufacture of tobacco products","13":"Manufacture of textiles","14":"Manufacture of wearing apparel","15":"Manufacture of leather products","16":"Manufacture of wood products","17":"Manufacture of paper products","18":"Printing and recorded media","19":"Manufacture of coke and refined petroleum","20":"Manufacture of chemicals","21":"Manufacture of pharmaceuticals","22":"Manufacture of rubber and plastic products","23":"Manufacture of non-metallic mineral products","24":"Manufacture of basic metals","25":"Manufacture of fabricated metal products","26":"Manufacture of computer, electronic and optical products","27":"Manufacture of electrical equipment","28":"Manufacture of machinery and equipment","29":"Manufacture of motor vehicles","30":"Manufacture of other transport equipment","31":"Manufacture of furniture","32":"Other manufacturing","33":"Repair and installation of machinery","35":"Electricity, gas and air conditioning supply","36":"Water collection and supply","37":"Sewerage","38":"Waste collection and treatment","39":"Remediation activities","41":"Construction of buildings","42":"Civil engineering","43":"Specialised construction activities","45":"Wholesale and retail trade of motor vehicles","46":"Wholesale trade","47":"Retail trade","49":"Land transport","50":"Water transport","51":"Air transport","52":"Warehousing and transport support","53":"Postal and courier activities","55":"Accommodation","56":"Food and beverage services","58":"Publishing activities","59":"Motion picture, video and TV production","60":"Programming and broadcasting","61":"Telecommunications","62":"Computer programming and consultancy (IT/software)","63":"Information service activities","64":"Financial service activities","65":"Insurance and pension funding","66":"Activities auxiliary to financial services","68":"Real estate activities","69":"Legal and accounting activities","70":"Head offices and management consultancy","71":"Architectural and engineering activities","72":"Scientific research and development","73":"Advertising and market research","74":"Other professional, scientific and technical activities","75":"Veterinary activities","77":"Rental and leasing activities","78":"Employment activities","79":"Travel agency and tour operator activities","80":"Security and investigation activities","81":"Services to buildings and landscape","82":"Office administrative and business support","84":"Public administration and defence","85":"Education","86":"Human health activities","87":"Residential care activities","88":"Social work activities","90":"Creative, arts and entertainment activities","91":"Libraries, archives and museums","92":"Gambling and betting activities","93":"Sports, amusement and recreation","94":"Activities of membership organisations","95":"Repair of computers and personal goods","96":"Other personal service activities","97":"Activities of households as employers","99":"Activities of extraterritorial organisations"};
+
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function analyse(raw){
+  const cleaned=raw.replace(/[\s-]/g,"").toUpperCase();
+  const problems=[],fixes=[];
+  const parts={listing:cleaned.slice(0,1),industry:cleaned.slice(1,6),state:cleaned.slice(6,8),year:cleaned.slice(8,12),type:cleaned.slice(12,15),reg:cleaned.slice(15,21)};
+  const wrong=new Set();
+  if(cleaned.length!==21){
+    problems.push("A CIN is exactly 21 characters. Yours has "+cleaned.length+" character"+(cleaned.length===1?"":"s")+" after removing spaces.");
+    fixes.push(cleaned.length<21?"Check if you missed some characters while copying — a full CIN looks like U62013MH2023PTC411571.":"Remove the extra characters — copy only the 21-character CIN, nothing before or after it.");
+    return{cleaned,parts,problems,fixes,wrong,valid:false,lengthBad:true};
+  }
+  if(!/^[LU]$/.test(parts.listing)){wrong.add("listing");problems.push("The first character is “"+esc(parts.listing)+"”, but it must be L (listed on a stock exchange) or U (unlisted).");fixes.push("Change the first character to L if the company is listed, or U if it is not.");}
+  if(!/^\d{5}$/.test(parts.industry)){wrong.add("industry");problems.push("Characters 2–6 (“"+esc(parts.industry)+"”) should be the 5-digit industry code, but they are not all digits.");fixes.push("Replace characters 2–6 with the company's 5-digit NIC industry code, for example 62013 for software.");}
+  else if(!NIC[parts.industry.slice(0,2)]){wrong.add("industry");problems.push("The industry code "+parts.industry+" does not start with a known NIC division ("+parts.industry.slice(0,2)+").");fixes.push("Check the industry code against the company's MCA record — the first two digits should be a real NIC division like 62 (IT/software) or 64 (financial services).");}
+  if(!/^[A-Z]{2}$/.test(parts.state)){wrong.add("state");problems.push("Characters 7–8 (“"+esc(parts.state)+"”) should be two letters for the state code.");fixes.push("Use the two-letter state code, for example MH for Maharashtra or DL for Delhi.");}
+  else if(!STATES[parts.state]){wrong.add("state");problems.push("“"+parts.state+"” is not a real Indian state code.");fixes.push("Check the state where the company is registered and use its code — for example KA for Karnataka, HR for Haryana, UP for Uttar Pradesh.");}
+  const now=new Date().getFullYear();
+  if(!/^\d{4}$/.test(parts.year)){wrong.add("year");problems.push("Characters 9–12 (“"+esc(parts.year)+"”) should be the 4-digit year of incorporation.");fixes.push("Put the year the company was incorporated, for example 2023.");}
+  else{const y=+parts.year;
+    if(y<1850){wrong.add("year");problems.push("The year "+y+" is impossible — companies were not incorporated with CINs that long ago.");fixes.push("Check the year again; it is probably a typing mistake, for example 2020 instead of 1820.");}
+    else if(y>now){wrong.add("year");problems.push("The year "+y+" is in the future. A company cannot be incorporated in "+y+" yet.");fixes.push("Use the actual incorporation year, which cannot be after "+now+".");}
+  }
+  if(!/^[A-Z]{3}$/.test(parts.type)){wrong.add("type");problems.push("Characters 13–15 (“"+esc(parts.type)+"”) should be three letters for the company type.");fixes.push("Use a company-type code such as PTC (Private Limited) or PLC (Public Limited).");}
+  else if(!TYPES[parts.type]){wrong.add("type");problems.push("“"+parts.type+"” is not a known company-type code.");fixes.push("Common codes are PTC (Private Limited), PLC (Public Limited), OPC (One Person Company) and NPL (Not-for-Profit). Check which one the company is.");}
+  if(parts.listing==="L"&&parts.type==="PTC"){wrong.add("type");problems.push("This says L (listed) but PTC means Private Limited — a private company cannot be listed on a stock exchange.");fixes.push("If the company is listed, its type is usually PLC (Public Limited). If it is private, the first letter should be U.");}
+  if(parts.listing==="U"&&parts.type==="OPC"&&false){}
+  if(!/^\d{6}$/.test(parts.reg)){wrong.add("reg");problems.push("The last six characters (“"+esc(parts.reg)+"”) should be the 6-digit registration number, but they are not all digits.");fixes.push("Copy the last six digits exactly as given by the Registrar of Companies, including any leading zeros.");}
+  else if(parts.reg==="000000"){wrong.add("reg");problems.push("The registration number 000000 is not a real registration number.");fixes.push("Check the last six digits on the company's MCA record.");}
+  return{cleaned,parts,problems,fixes,wrong,valid:problems.length===0};
+}
+
+function render(raw){
+  const box=document.getElementById("result");
+  if(!raw.trim()){box.style.display="none";return;}
+  const a=analyse(raw),p=a.parts;
+  const seg=(key,label,val)=>'<div class="seg'+(a.wrong.has(key)?" wrong":"")+'"><b>'+esc(val||"—")+'</b><span>'+label+'</span></div>';
+  let html="";
+  if(a.valid){
+    html+='<div class="verdict good">✅ This looks like a valid CIN<small>'+esc(a.cleaned)+' follows the correct 21-character format. This checks the format only — it does not prove the company exists.</small></div>';
+  }else{
+    html+='<div class="verdict bad">❌ This CIN is not valid<small>'+a.problems.length+" problem"+(a.problems.length===1?"":"s")+" found. See below for what is wrong and how to fix it.</small></div>";
+  }
+  if(!a.lengthBad){
+    html+='<div class="segments">'+seg("listing","Listing",p.listing)+seg("industry","Industry",p.industry)+seg("state","State",p.state)+seg("year","Year",p.year)+seg("type","Type",p.type)+seg("reg","Reg. no.",p.reg)+"</div>";
+    const rows=[
+      ["Listing status",p.listing,p.listing==="L"?"Listed — the company's shares trade on a stock exchange.":p.listing==="U"?"Unlisted — the company's shares do not trade on a stock exchange.":"Must be L (listed) or U (unlisted)."],
+      ["Industry code",p.industry,/^\d{5}$/.test(p.industry)&&NIC[p.industry.slice(0,2)]?NIC[p.industry.slice(0,2)]+" (NIC division "+p.industry.slice(0,2)+").":"Five digits showing the company's industry."],
+      ["State of registration",p.state,STATES[p.state]?"Registered in "+STATES[p.state]+".":"Two letters for the state where the company is registered."],
+      ["Year of incorporation",p.year,/^\d{4}$/.test(p.year)?"The company was incorporated in "+p.year+" ("+(new Date().getFullYear()-+p.year)+" years ago).":"Four digits: the year the company was incorporated."],
+      ["Company type",p.type,TYPES[p.type]||"Three letters showing the kind of company, e.g. PTC = Private Limited."],
+      ["Registration number",p.reg,"The unique number given by the Registrar of Companies in that state."]
+    ];
+    html+="<table>"+rows.map(r=>"<tr><th>"+r[0]+'</th><td><span class="code">'+esc(r[1])+"</span> — "+esc(r[2])+"</td></tr>").join("")+"</table>";
+  }
+  if(a.problems.length){
+    html+='<div class="problems"><p><b>What is wrong</b></p><ul>'+a.problems.map(x=>"<li>"+x+"</li>").join("")+"</ul></div>";
+    html+='<div class="fixes"><p><b>How to fix it</b></p><ul>'+a.fixes.map(x=>"<li>"+x+"</li>").join("")+"</ul></div>";
+  }
+  box.innerHTML=html;box.style.display="block";
+}
+const input=document.getElementById("cin");
+document.getElementById("checkBtn").addEventListener("click",()=>render(input.value));
+input.addEventListener("keydown",e=>{if(e.key==="Enter")render(input.value)});
+input.addEventListener("input",()=>{if(input.value.replace(/[\s-]/g,"").length>=21)render(input.value)});
+document.querySelectorAll("[data-ex]").forEach(b=>b.addEventListener("click",()=>{input.value=b.dataset.ex;render(b.dataset.ex);input.focus()}));
+</script>
+</body>
+</html>
